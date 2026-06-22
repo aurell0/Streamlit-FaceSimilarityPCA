@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Similarity Analyzer - PCA & SVD</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom Style CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Background Elements -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <img src="/static/img/facematch-logo.png" alt="Face Similarity Logo" class="logo-img">
+                <span>Face <span class="accent-text">Similarity</span></span>
+            </div>
+            <nav class="nav">
+                <a href="#home" class="nav-link active">Beranda</a>
+                <a href="#analysis" class="nav-link">Analisis</a>
+                <a href="#tech" class="nav-link">Teknologi</a>
+                <a href="#history" class="nav-link">Riwayat</a>
+            </nav>
+            <div class="header-action">
+                <button class="btn btn-sm btn-outline" onclick="scrollToSection('analysis')">Mulai Analisis</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main-container">
+        <!-- Hero Section -->
+        <section id="home" class="hero-section">
+            <div class="hero-content">
+                <div class="badge-new">
+                    <span class="badge-dot"></span>
+                    <span>FastAPI & Manual SVD Engine</span>
+                </div>
+                <h1 class="hero-title">Face Similarity Analyzer</h1>
+                <p class="hero-subtitle">
+                    Bandingkan dua wajah menggunakan PCA dan SVD untuk menemukan tingkat kemiripan secara akurat melalui ekstraksi eigenfaces dan ruang fitur.
+                </p>
+                <div class="hero-buttons">
+                    <button class="btn btn-primary btn-lg" onclick="scrollToSection('analysis')">
+                        <i class="fa-solid fa-play"></i> Mulai Analisis
+                    </button>
+                    <button class="btn btn-outline btn-lg" onclick="scrollToSection('tech')">
+                        <i class="fa-solid fa-circle-info"></i> Pelajari Teknologi
+                    </button>
+                </div>
+            </div>
+                <div class="hero-visual">
+                    <img src="/static/img/facematch-logo.png" alt="FaceMatch Logo" class="hero-logo">
+                </div>
+        </section>
+
+        <!-- Analysis Section -->
+        <section id="analysis" class="analysis-section page-section">
+            <div class="section-header">
+                <h2 class="section-title">Face Comparison</h2>
+                <p class="section-subtitle">Unggah dua foto wajah untuk memulai kalkulasi dan visualisasi kecocokan PCA.</p>
+            </div>
+
+            <!-- Upload Slots -->
+            <div class="upload-grid">
+                <!-- Face 1 -->
+                <div class="upload-card" id="card-face1">
+                    <div class="upload-card-header">
+                        <i class="fa-solid fa-user-tie"></i> Wajah Pertama
+                    </div>
+                    <div class="dropzone" id="dropzone1">
+                        <input type="file" id="file1" accept="image/*" class="file-input">
+                        <div class="dropzone-default">
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                            <p class="dropzone-text">Drag & Drop file di sini</p>
+                            <span class="btn btn-sm btn-outline">Pilih Gambar</span>
+                        </div>
+                        <div class="dropzone-preview hidden">
+                            <img src="" alt="Preview 1" class="img-preview" id="preview1">
+                            <button type="button" class="btn-delete" id="delete1">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VS Badge -->
+                <div class="vs-divider">
+                    <div class="vs-badge">VS</div>
+                </div>
+
+                <!-- Face 2 -->
+                <div class="upload-card" id="card-face2">
+                    <div class="upload-card-header">
+                        <i class="fa-solid fa-user-tie"></i> Wajah Kedua
+                    </div>
+                    <div class="dropzone" id="dropzone2">
+                        <input type="file" id="file2" accept="image/*" class="file-input">
+                        <div class="dropzone-default">
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                            <p class="dropzone-text">Drag & Drop file di sini</p>
+                            <span class="btn btn-sm btn-outline">Pilih Gambar</span>
+                        </div>
+                        <div class="dropzone-preview hidden">
+                            <img src="" alt="Preview 2" class="img-preview" id="preview2">
+                            <button type="button" class="btn-delete" id="delete2">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Configuration Box -->
+            <div class="config-container glass-card">
+                <h3 class="config-title"><i class="fa-solid fa-sliders"></i> Pengaturan Analisis</h3>
+                <div class="config-grid">
+                    <!-- Threshold Slider -->
+                    <div class="config-item">
+                        <label class="config-label">
+                            <span>Threshold Kemiripan</span>
+                            <span class="config-value" id="threshold-val">60%</span>
+                        </label>
+                        <input type="range" id="threshold" min="40" max="100" value="60" class="slider-control">
+                        <div class="slider-track-ticks">
+                            <span>40%</span>
+                            <span>50%</span>
+                            <span>60%</span>
+                            <span>70%</span>
+                            <span>80%</span>
+                            <span>90%</span>
+                            <span>100%</span>
+                        </div>
+                    </div>
+
+                    <!-- Threshold Mode -->
+                    <div class="config-item">
+                        <label class="config-label">Mode Threshold</label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="threshold_mode" value="gte" checked>
+                                <span class="radio-custom"></span>
+                                <span>Sama Dengan atau Di Atas Threshold (>=)</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="threshold_mode" value="gt">
+                                <span class="radio-custom"></span>
+                                <span>Harus Lebih Besar Dari Threshold (&gt;)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- PCA Components -->
+                    <div class="config-item">
+                        <label class="config-label" for="components">Jumlah Principal Component</label>
+                        <select id="components" class="select-control">
+                            <option value="20">20 Components</option>
+                            <option value="30">30 Components</option>
+                            <option value="50" >50 Components</option>
+                            <option value="100"selected>100 Components</option>
+                        </select>
+                    </div>
+
+                    <!-- Similarity Method -->
+                    <div class="config-item">
+                        <label class="config-label" for="similarity-method">Metode Similarity</label>
+                        <select id="similarity-method" class="select-control">
+                            <option value="cosine" selected>Cosine Similarity (Orthogonal Weights)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compare Trigger Button -->
+            <div class="action-container">
+                <button class="btn btn-primary btn-xl" id="btn-compare">
+                    <i class="fa-solid fa-microchip"></i> Bandingkan Sekarang
+                </button>
+            </div>
+
+            <!-- Loading Scanner -->
+            <div class="loading-container glass-card hidden" id="loading-scanner">
+                <div class="scanning-circle">
+                    <div class="pulse-ring"></div>
+                    <i class="fa-solid fa-fingerprint scanning-icon"></i>
+                </div>
+                <h4 class="loading-title">Memproses Pencocokan Wajah...</h4>
+                
+                <div class="steps-progress">
+                    <div class="step-item" id="step-detect">
+                        <i class="fa-regular fa-circle step-dot"></i>
+                        <span>Face Detection</span>
+                    </div>
+                    <div class="step-item" id="step-align">
+                        <i class="fa-regular fa-circle step-dot"></i>
+                        <span>Face Alignment</span>
+                    </div>
+                    <div class="step-item" id="step-project">
+                        <i class="fa-regular fa-circle step-dot"></i>
+                        <span>PCA Projection</span>
+                    </div>
+                    <div class="step-item" id="step-calc">
+                        <i class="fa-regular fa-circle step-dot"></i>
+                        <span>Similarity Calculation</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search Database Section -->
+        <section id="search-section" class="search-section page-section">
+            <div class="glass-card search-card">
+                <div class="search-info">
+                    <h3><i class="fa-solid fa-magnifying-glass-face"></i> Cari Wajah di Database</h3>
+                    <p>Unggah satu foto wajah untuk mencari kecocokan identitas terdekat di database PCA (107 identitas terkenal).</p>
+                    
+                    <div class="search-upload-area">
+                        <input type="file" id="search-file" accept="image/*" class="hidden">
+                        <button class="btn btn-secondary" onclick="document.getElementById('search-file').click()">
+                            <i class="fa-solid fa-upload"></i> Unggah & Cari Kecocokan
+                        </button>
+                    </div>
+                </div>
+                <div class="search-results hidden" id="search-results-panel">
+                    <div class="search-query-container">
+                        <h5>Wajah Input</h5>
+                        <img src="" alt="Query" class="search-query-preview" id="search-query-img">
+                    </div>
+                    <div class="search-list-container">
+                        <h5>Hasil Pencarian Terdekat (Top 5)</h5>
+                        <div class="search-list" id="search-list-items">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard Results Section -->
+        <section id="results-panel" class="results-section hidden">
+            <div class="section-header">
+                <h2 class="section-title">Hasil Analisis Wajah</h2>
+                <p class="section-subtitle">Laporan komprehensif berdasarkan proyeksi ruang eigen dan jarak fitur.</p>
+            </div>
+
+            <div class="results-grid">
+                <!-- Circular Score Chart -->
+                <div class="results-card card-span-3 glass-card text-center flex-center-col">
+                    <div class="circular-chart-box">
+                        <svg viewBox="0 0 36 36" class="circular-svg">
+                            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                            <path class="circle" id="circle-progress" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                        </svg>
+                        <div class="circular-percentage">
+                            <span id="score-text">0%</span>
+                            <span class="subtext">Similarity</span>
+                        </div>
+                    </div>
+                    <div class="match-category-box">
+                        <div class="category-badge" id="match-category">Sedang</div>
+                        <div class="status-banner" id="match-status">✅ MATCH</div>
+                    </div>
+                </div>
+
+                <!-- Face 1 Metadata Card -->
+                <div class="results-card card-span-2 glass-card">
+                    <h3 class="card-title-inner"><i class="fa-solid fa-image-portrait"></i> Detail Wajah Pertama</h3>
+                    <div class="face-detail-content">
+                        <div class="face-cropped-container">
+                            <img src="" alt="Cropped 1" class="img-cropped" id="face1-crop">
+                            <div class="crop-tag">Eigen 100x100</div>
+                        </div>
+                        <div class="face-info-list">
+                            <div class="info-row">
+                                <span class="info-label">Terdeteksi</span>
+                                <span class="info-val status-yes" id="f1-detected">YA</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Prediksi</span>
+                                <span class="info-val highlight" id="f1-name">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Gender</span>
+                                <span class="info-val" id="f1-gender">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Ekspresi</span>
+                                <span class="info-val" id="f1-expression">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Confidence</span>
+                                <span class="info-val" id="f1-confidence">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Face 2 Metadata Card -->
+                <div class="results-card card-span-2 glass-card">
+                    <h3 class="card-title-inner"><i class="fa-solid fa-image-portrait"></i> Detail Wajah Kedua</h3>
+                    <div class="face-detail-content">
+                        <div class="face-cropped-container">
+                            <img src="" alt="Cropped 2" class="img-cropped" id="face2-crop">
+                            <div class="crop-tag">Eigen 100x100</div>
+                        </div>
+                        <div class="face-info-list">
+                            <div class="info-row">
+                                <span class="info-label">Terdeteksi</span>
+                                <span class="info-val status-yes" id="f2-detected">YA</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Prediksi</span>
+                                <span class="info-val highlight" id="f2-name">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Gender</span>
+                                <span class="info-val" id="f2-gender">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Ekspresi</span>
+                                <span class="info-val" id="f2-expression">-</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Confidence</span>
+                                <span class="info-val" id="f2-confidence">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature Similarity Progress Bars -->
+                <div class="results-card card-span-4 glass-card">
+                    <h3 class="card-title-inner"><i class="fa-solid fa-chart-bar"></i> Detail Kemiripan Fitur Wajah</h3>
+                    <div class="feature-bar-list">
+                        <!-- Mata -->
+                        <div class="bar-row">
+                            <div class="bar-label-box">
+                                <span>Kemiripan Mata</span>
+                                <span id="bar-eyes-val">0%</span>
+                            </div>
+                            <div class="bar-bg">
+                                <div class="bar-fill fill-primary" id="bar-eyes" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <!-- Hidung -->
+                        <div class="bar-row">
+                            <div class="bar-label-box">
+                                <span>Kemiripan Hidung</span>
+                                <span id="bar-nose-val">0%</span>
+                            </div>
+                            <div class="bar-bg">
+                                <div class="bar-fill fill-secondary" id="bar-nose" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <!-- Bibir -->
+                        <div class="bar-row">
+                            <div class="bar-label-box">
+                                <span>Kemiripan Bibir</span>
+                                <span id="bar-lips-val">0%</span>
+                            </div>
+                            <div class="bar-bg">
+                                <div class="bar-fill fill-accent" id="bar-lips" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <!-- Rahang -->
+                        <div class="bar-row">
+                            <div class="bar-label-box">
+                                <span>Kemiripan Rahang</span>
+                                <span id="bar-jaw-val">0%</span>
+                            </div>
+                            <div class="bar-bg">
+                                <div class="bar-fill fill-primary" id="bar-jaw" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <!-- Bentuk Wajah -->
+                        <div class="bar-row">
+                            <div class="bar-label-box">
+                                <span>Kemiripan Bentuk Wajah</span>
+                                <span id="bar-shape-val">0%</span>
+                            </div>
+                            <div class="bar-bg">
+                                <div class="bar-fill fill-secondary" id="bar-shape" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <!-- Warna Kulit -->
+                        <div class="bar-row">
+                            <div class="bar-label-box">
+                                <span>Kemiripan Warna Kulit</span>
+                                <span id="bar-skin-val">0%</span>
+                            </div>
+                            <div class="bar-bg">
+                                <div class="bar-fill fill-accent" id="bar-skin" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <!-- Keseluruhan -->
+                        <div class="bar-row bar-row-bold">
+                            <div class="bar-label-box">
+                                <span>Kemiripan Keseluruhan (Weighted)</span>
+                                <span id="bar-overall-val">0%</span>
+                            </div>
+                            <div class="bar-bg">
+                                <div class="bar-fill fill-glowing" id="bar-overall" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Similarity Heatmap -->
+                <div class="results-card card-span-3 glass-card text-center flex-center-col">
+                    <h3 class="card-title-inner"><i class="fa-solid fa-fire"></i> Heatmap Kemiripan</h3>
+                    <p class="heatmap-desc">Overlay spasial perbedaan pixel di antara wajah (biru = tidak mirip, hijau = mirip, merah = sangat mirip).</p>
+                    <div class="heatmap-img-container">
+                        <img src="" alt="Heatmap" class="img-heatmap" id="heatmap-view">
+                    </div>
+                </div>
+
+                <!-- AI Insights -->
+                <div class="results-card card-span-4 glass-card">
+                    <h3 class="card-title-inner"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Insight</h3>
+                    <div class="insight-list" id="ai-insights-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Additional Statistics -->
+                <div class="results-card card-span-3 glass-card">
+                    <h3 class="card-title-inner"><i class="fa-solid fa-list-check"></i> Statistik Tambahan</h3>
+                    <div class="stats-grid">
+                        <div class="stats-item">
+                            <div class="stats-num" id="stat-similarity">0%</div>
+                            <div class="stats-lbl">Similarity Score</div>
+                        </div>
+                        <div class="stats-item">
+                            <div class="stats-num" id="stat-distance">0.0</div>
+                            <div class="stats-lbl">Face Distance</div>
+                        </div>
+                        <div class="stats-item">
+                            <div class="stats-num" id="stat-confidence">0%</div>
+                            <div class="stats-lbl">Confidence Match</div>
+                        </div>
+                        <div class="stats-item">
+                            <div class="stats-num" id="stat-components">0</div>
+                            <div class="stats-lbl">PCA Components</div>
+                        </div>
+                        <div class="stats-item">
+                            <div class="stats-num" id="stat-variance">0%</div>
+                            <div class="stats-lbl">Explained Variance</div>
+                        </div>
+                        <div class="stats-item">
+                            <div class="stats-num" id="stat-time">0.0s</div>
+                            <div class="stats-lbl">Processing Time</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PCA Eigenfaces Section -->
+        <section id="tech" class="tech-section page-section">
+            <div class="section-header">
+                <h2 class="section-title">Visualisasi Analisis PCA</h2>
+                <p class="section-subtitle">Eksplorasi matematis komponen utama dan eigenfaces model yang telah dilatih.</p>
+            </div>
+
+            <div class="charts-grid">
+                <!-- Variance ratio chart -->
+                <div class="chart-card glass-card">
+                    <h3 class="card-title-inner"><i class="fa-solid fa-chart-line"></i> Explained Variance Ratio</h3>
+                    <p class="chart-desc">Grafik kumulatif variansi informasi wajah yang dipertahankan seiring peningkatan jumlah komponen principal.</p>
+                    <div class="chart-container-inner">
+                        <canvas id="variance-chart-canvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- 2D Projection scatter plot -->
+                <div class="chart-card glass-card">
+                    <h3 class="card-title-inner"><i class="fa-solid fa-chart-area"></i> PCA Projection (PC1 vs PC2)</h3>
+                    <p class="chart-desc">Sebaran database wajah diproyeksikan pada dua komponen principal pertama. Wajah input saat ini ditandai khusus.</p>
+                    <div class="chart-container-inner">
+                        <canvas id="projection-chart-canvas"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Technical Information Details -->
+        <section class="tech-info-section page-section">
+            <div class="glass-card tech-info-box">
+                <h3><i class="fa-solid fa-square-root-variable"></i> Latar Belakang Matematika PCA & SVD</h3>
+                <div class="math-intro-grid">
+                    <div>
+                        <h5>1. Eigenfaces & Matriks Kovarians</h5>
+                        <p>
+                            Setiap citra wajah berukuran 100×100 piksel direpresentasikan sebagai vektor berdimensi 10.000. Pada PCA, seluruh data wajah terlebih dahulu dicentering dengan mengurangi setiap vektor wajah xi terhadap wajah rata-rata Ψ, sehingga diperoleh matriks data terpusat Xcentered = [x−Ψ,x−Ψ,…,xN−Ψ]^T berukuran N x 10.000. Tujuan PCA adalah mencari sejumlah komponen utama (principal components) yang mampu mempertahankan variansi terbesar dari data, sehingga wajah dapat direpresentasikan dalam dimensi yang lebih rendah tanpa kehilangan informasi penting secara signifikan.
+                        </p>
+                    </div>
+                    <div>
+                        <h5>2. Dekomposisi Nilai Singular (SVD)</h5>
+                        <p>
+                            Secara teoritis, PCA dilakukan dengan mencari eigenvalue dan eigenvector dari matriks kovarians C=(1/(N−1))x Xcentered^T x Xcentered. Namun, karena matriks kovarians memiliki ukuran yang sangat besar (10.000 × 10.000), perhitungannya menjadi tidak efisien. Oleh karena itu digunakan Singular Value Decomposition (SVD) yang mendekomposisi matriks data terpusat menjadi Xcentered =UΣV^T. Melalui hubungan Xcentered^T x Xcentered =VΣ^(2)V^T, diperoleh bahwa kolom-kolom matriks V merupakan eigenvector dari matriks kovarians. Eigenvector utama yang dipilih kemudian disebut Eigenfaces, karena merepresentasikan pola variasi wajah yang paling dominan dalam dataset.
+                        </p>
+                    </div>
+                    <div>
+                        <h5>3. Proyeksi & Pengukuran Kemiripan</h5>
+                        <p>
+                            Setelah Eigenfaces diperoleh, setiap citra wajah diproyeksikan ke ruang fitur berdimensi rendah menggunakan persamaan W=VKT × (x−Ψ), di mana VK berisi K Eigenfaces yang dipilih. Hasil proyeksi berupa vektor bobot W yang menjadi representasi numerik dari wajah tersebut dalam ruang PCA. Untuk menentukan tingkat kemiripan antar wajah, vektor bobot dari wajah masukan dibandingkan dengan vektor bobot wajah referensi menggunakan metode seperti Cosine Similarity yang mengukur kesamaan arah vektor, Euclidean Distance yang mengukur jarak geometris antar vektor, atau Mahalanobis Distance yang mempertimbangkan distribusi dan korelasi antar fitur, sehingga diperoleh skor kemiripan yang digunakan dalam proses pencocokan wajah.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- History Section -->
+        <section id="history" class="history-section page-section">
+            <div class="section-header">
+                <h2 class="section-title">Riwayat Analisis</h2>
+                <p class="section-subtitle font-sm">Daftar perbandingan wajah yang telah Anda jalankan sebelumnya.</p>
+            </div>
+
+            <div class="history-container glass-card">
+                <div class="history-header">
+                    <h4>Log Aktivitas</h4>
+                    <button class="btn btn-sm btn-danger" id="btn-clear-history">
+                        <i class="fa-solid fa-trash-can"></i> Hapus Semua Riwayat
+                    </button>
+                </div>
+                <div class="history-list-wrapper">
+                    <div class="history-table-container">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Wajah 1</th>
+                                    <th>Wajah 2</th>
+                                    <th>Tanggal</th>
+                                    <th>Skor</th>
+                                    <th>Kategori</th>
+                                    <th>Metode</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-rows">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="history-empty text-center hidden" id="history-empty-view">
+                        <i class="fa-regular fa-folder-open empty-icon"></i>
+                        <p>Belum ada riwayat perbandingan. Jalankan analisis di atas!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 AI Face Similarity Analyzer. Made with Python FastAPI & Numpy SVD. Premium Futuristic UI.</p>
+    </footer>
+
+    <!-- Chart Customization and Main logic script -->
+    <script src="/static/js/app.js" defer></script>
+</body>
+</html>
