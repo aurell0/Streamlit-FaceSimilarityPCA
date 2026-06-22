@@ -2,6 +2,10 @@
 
 Sistem pencarian dan analisis kemiripan wajah menggunakan PCA (Principal Component Analysis) dan SVD (Singular Value Decomposition).
 
+## Dataset
+
+Download dataset: https://drive.google.com/drive/folders/11Mav57g8j17HvTtgl5cQmvh7SznQpLYi?usp=drive_link
+
 ## Fitur
 
 - Face Detection
