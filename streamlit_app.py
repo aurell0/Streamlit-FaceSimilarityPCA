@@ -398,82 +398,41 @@ def plot_pca_projection(model, face1_coords=None, face2_coords=None) -> plt.Figu
     plt.tight_layout()
     return fig
 
-
 # ============================================================
-# SIDEBAR
+# HEADER
 # ============================================================
-with st.sidebar:
-    logo_path = "assets/img/facematch-logo.png"
-    if os.path.exists(logo_path):
-        _, col_logo, _ = st.columns([1, 2, 1])
-        with col_logo:
-            st.image(logo_path, width=100)
-    st.markdown(
-        '<div style="text-align:center;">'
-        '<h2 style="margin-bottom:3px; margin-top:2px;">Face Similarity</h2>'
-        '<p class="muted-text">PCA &amp; SVD Manual Engine</p></div>',
-        unsafe_allow_html=True,
-    )
-    st.markdown("---")
-    st.markdown("### Status Layanan")
-    if face_service and face_service.model:
-        st.success("✅ Model PCA Aktif")
-        st.write(f"Total Citra: **{len(face_service.model.labels)}**")
-        st.write(f"Komponen Utama: **{len(face_service.model.eigenfaces)}**")
-    else:
-        st.warning("⚠️ Model belum dimuat / dilatih")
-    st.markdown("---")
-    st.info(
-        "Menggunakan **PCA** dan **SVD manual** untuk ekstraksi Eigenfaces "
-        "dan pengukuran kemiripan wajah secara matematis."
-    )
+left, right = st.columns([1.3,1])
 
-    left, right = st.columns([1.2,1])
+with left:
+    st.markdown("""
+    <div class="hero-badge">
+        Streamlit & Manual SVD Engine
+    </div>
 
-    with left:
-        st.markdown("""
-        <div class="hero-badge">
-            Streamlit & Manual SVD Engine
-        </div>
+    <h1 class="hero-title">
+        Face Similarity Analyzer
+    </h1>
 
-        <h1 class="hero-title">
-            Face Similarity Analyzer
-        </h1>
+    <p class="hero-desc">
+        Bandingkan dua wajah menggunakan PCA dan SVD untuk
+        menemukan tingkat kemiripan secara akurat melalui
+        ekstraksi eigenfaces dan ruang fitur.
+    </p>
+    """, unsafe_allow_html=True)
 
-        <p class="hero-desc">
-            Bandingkan dua wajah menggunakan PCA dan SVD
-            untuk menemukan tingkat kemiripan secara akurat
-            melalui ekstraksi eigenfaces dan ruang fitur.
-        </p>
-        """, unsafe_allow_html=True)
+    c1, c2 = st.columns(2)
 
-        col1,col2 = st.columns(2)
+    with c1:
+        st.button("▶ Mulai Analisis")
 
-        with col1:
-            st.button("▶ Mulai Analisis")
-
-        with col2:
-            st.button("ℹ Pelajari Teknologi")
+    with c2:
+        st.button("ℹ Pelajari Teknologi")
 
 with right:
     st.image(
         "assets/img/facematch-logo.png",
         use_container_width=True
     )
-# ============================================================
-# HEADER
-# ============================================================
-st.markdown(
-    '<h1 style="font-family:Outfit,sans-serif;font-size:2.2rem;margin-bottom:4px;">'
-    '👤 Face <span style="color:#AE4066;">Similarity Analyzer</span></h1>',
-    unsafe_allow_html=True,
-)
-st.markdown(
-    '<p style="color:#A06B4E;margin-top:0;margin-bottom:1rem;">'
-    "Analisis kemiripan wajah berbasis <strong>PCA &amp; SVD</strong> · "
-    "Haar Cascade Detection · Cosine / Euclidean / Mahalanobis</p>",
-    unsafe_allow_html=True,
-)
 
 # ============================================================
 # TABS
