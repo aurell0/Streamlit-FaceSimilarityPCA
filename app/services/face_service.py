@@ -69,7 +69,7 @@ class FaceService:
             "num_components": len(self.model.eigenfaces)
         }
 
-    def get_identity_metadata(self, name: str) -> Tuple[str, int]:
+    def get_identity_metadata(self, name: str) -> str:
         """
         Provides deterministic metadata lookup for the database identities.
         Uses a curated lookup for famous historical figures and deterministic hashes for others.
@@ -256,14 +256,14 @@ class FaceService:
             pred1_gender = self.get_identity_metadata(pred1_name)
             pred1_expr = "Happy" if smile1 else "Neutral"
         else:
-            pred1_name, pred1_conf, pred1_gender, pred1_expr = "Unknown", 0.0, "Unknown", 0, "Neutral"
+            pred1_name, pred1_conf, pred1_gender, pred1_expr = "Unknown", 0.0, "Unknown", "Neutral"
             
         if face2_detected:
             pred2_name, pred2_conf = self.predict_identity(w2, num_components)
             pred2_gender = self.get_identity_metadata(pred2_name)
             pred2_expr = "Happy" if smile2 else "Neutral"
         else:
-            pred2_name, pred2_conf, pred2_gender, pred2_expr = "Unknown", 0.0, "Unknown", 0, "Neutral"
+            pred2_name, pred2_conf, pred2_gender, pred2_expr = "Unknown", 0.0, "Unknown", "Neutral"
 
         # 5. Core Similarity Calculation
         # Cap components to model limits

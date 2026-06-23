@@ -226,13 +226,13 @@ for person in person_folders:
                 labels.append(person)
 
                 print(
-                    f"  ✓ Loaded: {file}"
+                    f"  [OK] Loaded: {file}"
                 )
 
             except Exception as e:
 
                 print(
-                    f"  ✗ Skip: {file}"
+                    f"  [SKIP] Skip: {file}"
                 )
                 print(
                     f"    Alasan: {e}"

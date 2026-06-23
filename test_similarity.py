@@ -1,3 +1,4 @@
+import os
 import cv2
 import numpy as np
 
@@ -5,7 +6,7 @@ import numpy as np
 # PARAMETER
 # ==========================
 
-TEST_IMAGE = "test/test.jpg"
+TEST_IMAGE = "test/Aurel1.jpeg"
 
 THRESHOLD = 0.80
 
@@ -30,7 +31,7 @@ labels = model["labels"]
 # ==========================
 
 face_cascade = cv2.CascadeClassifier(
-    "haarcascade_frontalface_default.xml"
+    os.path.join(cv2.data.haarcascades, "haarcascade_frontalface_default.xml")
 )
 
 # ==========================
