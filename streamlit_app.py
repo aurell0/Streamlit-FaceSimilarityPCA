@@ -409,19 +409,12 @@ with st.sidebar:
         with col_logo:
             st.image(logo_path, width=100)
     st.markdown(
-        '''
-        <div style="text-align:center; margin-bottom:5px;">
-            <h2 style="margin:0;">Face Similarity</h2>
-            <p style="margin:0; color:#A06B4E; font-size:0.9rem;">
-                PCA & SVD Manual Engine
-            </p>
-        </div>
-        ''',
+        '<div style="text-align:center;">'
+        '<h2 style="margin-bottom:4px; margin-top:10px;">Face Similarity</h2>'
+        '<p class="muted-text">PCA &amp; SVD Manual Engine</p></div>',
         unsafe_allow_html=True,
-        )
-
-    st.markdown("<div style='margin:5px 0;'></div>", unsafe_allow_html=True)
-
+    )
+    st.markdown("---")
     st.markdown("### Status Layanan")
     if face_service and face_service.model:
         st.success("✅ Model PCA Aktif")
