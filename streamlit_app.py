@@ -399,6 +399,16 @@ def plot_pca_projection(model, face1_coords=None, face2_coords=None) -> plt.Figu
     return fig
 
 # ============================================================
+# TABS
+# ============================================================
+tab_home, tab_compare, tab_search, tab_visualize, tab_history = st.tabs([
+    "🏠 Beranda",
+    "🔍 Analisis Wajah",
+    "👤 Cari Wajah Database",
+    "📈 Visualisasi PCA",
+    "📜 Riwayat & Pengaturan",
+])
+# ============================================================
 # HEADER
 # ============================================================
 left, right = st.columns([1.3,1])
@@ -434,16 +444,7 @@ with right:
         use_container_width=True
     )
 
-# ============================================================
-# TABS
-# ============================================================
-tab_home, tab_compare, tab_search, tab_visualize, tab_history = st.tabs([
-    "🏠 Beranda",
-    "🔍 Analisis Wajah",
-    "👤 Cari Wajah Database",
-    "📈 Visualisasi PCA",
-    "📜 Riwayat & Pengaturan",
-])
+
 
 # ─────────────────────────────────────────────
 # TAB 1: BERANDA
