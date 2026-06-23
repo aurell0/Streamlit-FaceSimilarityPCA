@@ -411,7 +411,15 @@ tab_home, tab_compare, tab_search, tab_visualize, tab_history = st.tabs([
 # ============================================================
 # HEADER
 # ============================================================
-left, right = st.columns([1.3,1])
+
+
+
+
+# ─────────────────────────────────────────────
+# TAB 1: BERANDA
+# ─────────────────────────────────────────────
+with tab_home:
+    left, right = st.columns([1.3,1])
 
 with left:
     st.markdown("""
@@ -443,27 +451,6 @@ with right:
         "assets/img/facematch-logo.png",
         use_container_width=True
     )
-
-
-
-# ─────────────────────────────────────────────
-# TAB 1: BERANDA
-# ─────────────────────────────────────────────
-with tab_home:
-    col_l, col_r = st.columns([1.3, 0.7])
-    with col_l:
-        st.markdown(
-            '<span style="background:#FFAD8B;color:#fff;padding:4px 14px;border-radius:50px;'
-            'font-size:.82rem;font-weight:700;">STREAMLIT · SVD MANUAL ENGINE</span>',
-            unsafe_allow_html=True,
-        )
-        st.markdown("## Analisis Kemiripan Wajah Berbasis Matematika Komputasi")
-        st.write(
-            "Bandingkan dua citra wajah, ukur persentase kemiripan fitur regional, "
-            "dan petakan wajah ke ruang fitur berdimensi rendah (Eigenspace). "
-            "Seluruh komputasi dilakukan secara **manual** menggunakan "
-            "**Singular Value Decomposition (SVD)**."
-        )
         st.markdown("### Fitur Utama")
         features_list = [
             "🎯 **Deteksi & Alignment Wajah** — Haar Cascade + eye-based rotation correction",
