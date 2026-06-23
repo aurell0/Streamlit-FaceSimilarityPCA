@@ -399,36 +399,21 @@ def plot_pca_projection(model, face1_coords=None, face2_coords=None) -> plt.Figu
     return fig
 
 # ============================================================
-# TABS
-# ============================================================
-tab_home, tab_compare, tab_search, tab_visualize, tab_history = st.tabs([
-    "🏠 Beranda",
-    "🔍 Analisis Wajah",
-    "👤 Cari Wajah Database",
-    "📈 Visualisasi PCA",
-    "📜 Riwayat & Pengaturan",
-])
-# ============================================================
 # HEADER
 # ============================================================
-
-
-
-
-# ─────────────────────────────────────────────
-# TAB 1: BERANDA
-# ─────────────────────────────────────────────
-with tab_home:
-    left, right = st.columns([1.3,1])
+left, right = st.columns([1.3,1])
 
 with left:
+    st.markdown(
+        '<span style="background:#FFAD8B;color:#fff;padding:4px 14px;border-radius:50px;'
+        'font-size:.82rem;font-weight:700;">STREAMLIT · SVD MANUAL ENGINE</span>',
+        unsafe_allow_html=True,
+        )
     st.markdown("""
-    <div class="hero-badge">
-        Streamlit & Manual SVD Engine
-    </div>
-
     <h1 class="hero-title">
-        Face Similarity Analyzer
+        <span class="face-text">Face</span>
+        <span class="similarity-text">Similarity</span>
+        <span class="analyzer-text">Analyzer</span>
     </h1>
 
     <p class="hero-desc">
@@ -451,68 +436,40 @@ with right:
         "assets/img/facematch-logo.png",
         use_container_width=True
     )
-        st.markdown("### Fitur Utama")
-        features_list = [
-            "🎯 **Deteksi & Alignment Wajah** — Haar Cascade + eye-based rotation correction",
-            "📊 **Fitur Regional** — kemiripan mata, hidung, bibir, rahang, kulit (HSV histogram)",
-            "🔥 **Heatmap Pixel** — visualisasi spasial selisih intensitas antar piksel",
-            "📈 **PCA Projection** — scatter plot PC1 vs PC2 dengan posisi wajah input",
-            "🔍 **Pencarian Database** — Top-5 identitas terdekat",
-            "📜 **Riwayat SQLite** — setiap perbandingan dicatat otomatis ke local DB",
+
+# ============================================================
+# TABS
+# ============================================================
+tab_home, tab_compare, tab_search, tab_visualize, tab_history = st.tabs([
+    "🏠 Beranda",
+    "🔍 Analisis Wajah",
+    "👤 Cari Wajah Database",
+    "📈 Visualisasi PCA",
+    "📜 Riwayat & Pengaturan",
+])
+# ─────────────────────────────────────────────
+# TAB 1: BERANDA
+# ─────────────────────────────────────────────
+with tab_home:
+
+    st.markdown("## Analisis Kemiripan Wajah Berbasis Matematika Komputasi")
+    st.write(
+        "Bandingkan dua citra wajah, ukur persentase kemiripan fitur regional, "
+        "dan petakan wajah ke ruang fitur berdimensi rendah (Eigenspace). "
+        "Seluruh komputasi dilakukan secara **manual** menggunakan "
+        "**Singular Value Decomposition (SVD)**."
+        )
+    st.markdown("### Fitur Utama")
+    features_list = [
+        "🎯 **Deteksi & Alignment Wajah** — Haar Cascade + eye-based rotation correction",
+        "📊 **Fitur Regional** — kemiripan mata, hidung, bibir, rahang, kulit (HSV histogram)",
+        "🔥 **Heatmap Pixel** — visualisasi spasial selisih intensitas antar piksel",
+        "📈 **PCA Projection** — scatter plot PC1 vs PC2 dengan posisi wajah input",
+        "🔍 **Pencarian Database** — Top-5 identitas terdekat",
+        "📜 **Riwayat SQLite** — setiap perbandingan dicatat otomatis ke local DB",
         ]
-        for f in features_list:
-            st.markdown(f"- {f}")
-
-    with col_r:
-        # Animasi canvas particle mesh — menggunakan st.html (Streamlit ≥1.37)
-        mesh_html = """<!DOCTYPE html>
-<html><head><style>
-  body { margin:0; background:#131a2e; border-radius:16px; overflow:hidden; }
-  canvas { display:block; }
-</style></head>
-<body>
-<canvas id="c"></canvas>
-<script>
-  const c   = document.getElementById('c');
-  const ctx = c.getContext('2d');
-  c.width   = c.offsetWidth  || 350;
-  c.height  = c.offsetHeight || 280;
-  const W = c.width, H = c.height;
-
-  const pts = Array.from({length:38}, () => ({
-    x: Math.random()*W, y: Math.random()*H,
-    vx: (Math.random()-.5)*.5, vy: (Math.random()-.5)*.5,
-    r: Math.random()*2+1
-  }));
-
-  function draw(){
-    ctx.clearRect(0,0,W,H);
-    // grid
-    ctx.strokeStyle='rgba(255,102,179,.04)'; ctx.lineWidth=.5;
-    for(let x=0;x<W;x+=28){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
-    for(let y=0;y<H;y+=28){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
-    // links
-    for(let i=0;i<pts.length;i++){
-      const p=pts[i]; p.x+=p.vx; p.y+=p.vy;
-      if(p.x<0||p.x>W) p.vx*=-1;
-      if(p.y<0||p.y>H) p.vy*=-1;
-      for(let j=i+1;j<pts.length;j++){
-        const q=pts[j], d=Math.hypot(p.x-q.x,p.y-q.y);
-        if(d<75){
-          ctx.strokeStyle=`rgba(154,168,255,${(1-d/75)*.3})`;
-          ctx.lineWidth=.7;
-          ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
-        }
-      }
-      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-      ctx.fillStyle='#FF66B3';ctx.fill();
-    }
-    requestAnimationFrame(draw);
-  }
-  draw();
-</script>
-</body></html>"""
-        st.html(f'<div style="border-radius:16px;overflow:hidden;border:1.5px solid #AE406640;height:310px;">{mesh_html}</div>')
+    for f in features_list:
+        st.markdown(f"- {f}")
 
 
 # ─────────────────────────────────────────────

@@ -171,22 +171,22 @@ body {
 }
 
 .hero-title{
-    font-size:4rem;
+    font-size:6rem;
     font-family:'Outfit',sans-serif;
     font-weight:800;
-
-    background:linear-gradient(
-        90deg,
-        #FF66B3,
-        #9AA8FF
-    );
-
-    -webkit-background-clip:text;
-    -webkit-text-fill-color:transparent;
-
     margin-bottom:20px;
 }
+.face-text{
+    color:#FF66B3;
+}
 
+.similarity-text{
+    color:#9AA8FF;
+}
+
+.analyzer-text{
+    color:#FF66B3;
+}
 .hero-desc{
     font-size:1.3rem;
     color:#8B5E3C;
