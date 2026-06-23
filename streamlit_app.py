@@ -410,7 +410,7 @@ with st.sidebar:
             st.image(logo_path, width=100)
     st.markdown(
         '<div style="text-align:center;">'
-        '<h2 style="margin-bottom:4px; margin-top:10px;">Face Similarity</h2>'
+        '<h2 style="margin-bottom:4px; margin-top:5px;">Face Similarity</h2>'
         '<p class="muted-text">PCA &amp; SVD Manual Engine</p></div>',
         unsafe_allow_html=True,
     )
