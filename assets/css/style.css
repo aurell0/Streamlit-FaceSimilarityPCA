@@ -176,16 +176,16 @@ body {
     font-weight:800;
     margin-bottom:20px;
 }
-.face-text{
-    color:#FF66B3;
+.hero-title.face-text{
+    color:#FF66B3 !important;
 }
 
-.similarity-text{
-    color:#9AA8FF;
+.hero-title.similarity-text{
+    color:#9AA8FF !important;
 }
 
-.analyzer-text{
-    color:#FF66B3;
+.hero-title.analyzer-text{
+    color:#FF66B3 !important;
 }
 .hero-desc{
     font-size:1.3rem;
@@ -405,21 +405,6 @@ body {
     animation: pulse 1.5s infinite;
 }
 
-.hero-title {
-    font-family: var(--font-outfit);
-    font-size: 3.5rem;
-    font-weight: 800;
-    line-height: 1.15;
-    margin-bottom: 1.5rem;
-    background: linear-gradient(
-        135deg,
-        #FF66B3 20%,
-        #FF66B3 45%,
-        #9AA8FF 100%
-    );
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
 
 .hero-subtitle {
     font-size: 1.15rem;
