@@ -428,6 +428,38 @@ with st.sidebar:
         "dan pengukuran kemiripan wajah secara matematis."
     )
 
+    left, right = st.columns([1.2,1])
+
+    with left:
+        st.markdown("""
+        <div class="hero-badge">
+            Streamlit & Manual SVD Engine
+        </div>
+
+        <h1 class="hero-title">
+            Face Similarity Analyzer
+        </h1>
+
+        <p class="hero-desc">
+            Bandingkan dua wajah menggunakan PCA dan SVD
+            untuk menemukan tingkat kemiripan secara akurat
+            melalui ekstraksi eigenfaces dan ruang fitur.
+        </p>
+        """, unsafe_allow_html=True)
+
+        col1,col2 = st.columns(2)
+
+        with col1:
+            st.button("▶ Mulai Analisis")
+
+        with col2:
+            st.button("ℹ Pelajari Teknologi")
+
+with right:
+    st.image(
+        "assets/img/facematch-logo.png",
+        use_container_width=True
+    )
 # ============================================================
 # HEADER
 # ============================================================
@@ -462,7 +494,7 @@ with tab_home:
     with col_l:
         st.markdown(
             '<span style="background:#FFAD8B;color:#fff;padding:4px 14px;border-radius:50px;'
-            'font-size:.82rem;font-weight:700;">STREAMLIT MURNI · SVD MANUAL ENGINE</span>',
+            'font-size:.82rem;font-weight:700;">STREAMLIT · SVD MANUAL ENGINE</span>',
             unsafe_allow_html=True,
         )
         st.markdown("## Analisis Kemiripan Wajah Berbasis Matematika Komputasi")
