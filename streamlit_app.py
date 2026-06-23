@@ -76,8 +76,7 @@ st.markdown(
 
     /* ---------- Buttons ---------- */
     div.stButton > button {
-        background: linear-gradient(135deg, #F5D76E, #F39AC7) !important;
-        color: #7A4B28 !important;
+
         border: none !important;
         font-family: 'Outfit', sans-serif !important;
         font-weight: 700 !important;
@@ -89,6 +88,31 @@ st.markdown(
     div.stButton > button:hover {
         transform: translateY(-2px) !important;
         box-shadow: 0 6px 20px rgba(243, 154, 199, 0.7) !important;
+    }
+    
+    /* ---------- Navigation ---------- */
+
+    /* NAVBAR TIDAK AKTIF */
+    button[kind="secondary"]{
+        background:#FFF5ED !important;
+        color:#8B5E3C !important;
+        border:none !important;
+        box-shadow:none !important;
+    }
+
+    /* NAVBAR AKTIF */
+    button[kind="primary"]{
+        background:linear-gradient(
+            135deg,
+            #F5D76E,
+            #F39AC7
+        ) !important;
+
+        color:#7A4B28 !important;
+
+        border:none !important;
+
+        border-bottom:4px solid #FF4D4D !important;
     }
 
     /* ---------- Glass Card ---------- */
@@ -139,6 +163,26 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+st.markdown("""
+    <style>
+
+    /* tombol hero */
+    div[data-testid="column"]:first-child .stButton button{
+        background:linear-gradient(
+            135deg,
+            #F5D76E,
+            #F39AC7
+        ) !important;
+
+        color:white !important;
+        border:none !important;
+        border-radius:14px !important;
+        font-weight:700 !important;
+        box-shadow:0 4px 14px rgba(243,154,199,.4) !important;
+    }
+
+    </style>
+    """, unsafe_allow_html=True)
 # ============================================================
 # FACE SERVICE — SINGLETON CACHE
 # ============================================================
@@ -401,6 +445,10 @@ def plot_pca_projection(model, face1_coords=None, face2_coords=None) -> plt.Figu
 # ============================================================
 # HEADER
 # ============================================================
+
+if "page" not in st.session_state:
+    st.session_state.page = "home"
+    
 left, right = st.columns([1.3,1])
 
 with left:
@@ -414,8 +462,9 @@ with left:
         <span class="face-text">Face</span>
         <span class="similarity-text">Similarity</span>
         <span class="analyzer-text">Analyzer</span>
-    </h1>
-
+    </h1>""", unsafe_allow_html=True)
+    
+    st.markdown("""
     <p class="hero-desc">
         Bandingkan dua wajah menggunakan PCA dan SVD untuk
         menemukan tingkat kemiripan secara akurat melalui
@@ -426,10 +475,14 @@ with left:
     c1, c2 = st.columns(2)
 
     with c1:
-        st.button("▶ Mulai Analisis")
+        if st.button("▶ Mulai Analisis"):
+            st.session_state.page = "compare"
+            st.rerun()
 
     with c2:
-        st.button("ℹ Pelajari Teknologi")
+        if st.button("ℹ Pelajari Teknologi"):
+            st.session_state.page = "visualize"
+            st.rerun()
 
 with right:
     st.image(
@@ -440,17 +493,39 @@ with right:
 # ============================================================
 # TABS
 # ============================================================
-tab_home, tab_compare, tab_search, tab_visualize, tab_history = st.tabs([
-    "🏠 Beranda",
-    "🔍 Analisis Wajah",
-    "👤 Cari Wajah Database",
-    "📈 Visualisasi PCA",
-    "📜 Riwayat & Pengaturan",
-])
+def nav_button(label, page_name):
+    active = st.session_state.page == page_name
+
+    if st.button(
+        label,
+        key=f"nav_{page_name}",
+        use_container_width=True,
+        type="primary" if active else "secondary"
+    ):
+        st.session_state.page = page_name
+        st.rerun()       
+nav1, nav2, nav3, nav4, nav5 = st.columns([1,1,1.3,1,1.4])
+
+with nav1:
+    nav_button("🏠 Beranda", "home")
+
+with nav2:
+    nav_button("🔍 Analisis Wajah", "compare")
+
+with nav3:
+    nav_button("👤 Cari Wajah Database", "search")
+
+with nav4:
+    nav_button("📈 Visualisasi PCA", "visualize")
+
+with nav5:
+    nav_button("📜 Riwayat & Pengaturan", "history")
+
+
 # ─────────────────────────────────────────────
 # TAB 1: BERANDA
 # ─────────────────────────────────────────────
-with tab_home:
+if st.session_state.page == "home":
 
     st.markdown("## Analisis Kemiripan Wajah Berbasis Matematika Komputasi")
     st.write(
@@ -475,7 +550,7 @@ with tab_home:
 # ─────────────────────────────────────────────
 # TAB 2: ANALISIS WAJAH
 # ─────────────────────────────────────────────
-with tab_compare:
+if st.session_state.page == "compare":
     if face_service is None or face_service.model is None:
         st.warning("Silakan latih / muat model PCA di tab **Riwayat & Pengaturan** terlebih dahulu.")
     else:
@@ -638,7 +713,7 @@ with tab_compare:
 # ─────────────────────────────────────────────
 # TAB 3: CARI WAJAH DATABASE
 # ─────────────────────────────────────────────
-with tab_search:
+if st.session_state.page == "search":
     if face_service is None or face_service.model is None:
         st.warning("Silakan latih / muat model PCA terlebih dahulu.")
     else:
@@ -693,7 +768,7 @@ with tab_search:
 # ─────────────────────────────────────────────
 # TAB 4: VISUALISASI PCA
 # ─────────────────────────────────────────────
-with tab_visualize:
+if st.session_state.page == "visualize":
     if face_service is None or face_service.model is None:
         st.warning("Model PCA belum dimuat.")
     else:
@@ -762,7 +837,7 @@ with tab_visualize:
 # ─────────────────────────────────────────────
 # TAB 5: RIWAYAT & PENGATURAN
 # ─────────────────────────────────────────────
-with tab_history:
+if st.session_state.page == "history":
     st.markdown('<div class="glass-card"><h3>📜 Log Riwayat Perbandingan Wajah</h3></div>', unsafe_allow_html=True)
 
     if face_service is None:

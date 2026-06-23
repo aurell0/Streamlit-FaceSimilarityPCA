@@ -176,16 +176,20 @@ body {
     font-weight:800;
     margin-bottom:20px;
 }
-.hero-title.face-text{
+.hero-title .face-text{
     color:#FF66B3 !important;
 }
 
-.hero-title.similarity-text{
+.hero-title .similarity-text{
     color:#9AA8FF !important;
 }
 
-.hero-title.analyzer-text{
+.hero-title .analyzer-text{
     color:#FF66B3 !important;
+}
+
+.hero-title span{
+    -webkit-text-fill-color:unset !important;
 }
 .hero-desc{
     font-size:1.3rem;
