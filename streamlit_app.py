@@ -77,7 +77,7 @@ st.markdown(
     /* ---------- Buttons ---------- */
     div.stButton > button {
         background: linear-gradient(135deg, #F5D76E, #F39AC7) !important;
-        color: #7A4B28 !important;
+        color: white !important;
         border: none !important;
         font-family: 'Outfit', sans-serif !important;
         font-weight: 700 !important;
